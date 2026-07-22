@@ -35,6 +35,16 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "router": {},
+      "expo-navigation-bar": {
+        "enforceContrast": false,
+        "style": "light"
+      },
+      "eas": {
+        "projectId": "8e69c20a-9936-42b9-86c6-6a85e4154ec7"
+      }
     }
   }
 }
