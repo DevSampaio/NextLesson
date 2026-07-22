@@ -26,9 +26,9 @@ export function TrackPanel({ track, onEdit, onDelete, onQuickStudy }: TrackPanel
         transform: [{ rotate: track.kind === "faculdade" ? "-0.7deg" : "0.5deg" }]
       }}
     >
-      <View className="mb-3 flex-row items-start gap-3">
+      <View className="mb-3 flex-row flex-wrap items-start gap-3">
         <View className="h-12 w-4 rounded-sm" style={{ backgroundColor: track.accent }} />
-        <View className="flex-1">
+        <View className="min-w-0 flex-1">
           <Text className="text-xl font-black" style={{ color: colors.text }}>
             {track.name}
           </Text>
@@ -51,11 +51,11 @@ export function TrackPanel({ track, onEdit, onDelete, onQuickStudy }: TrackPanel
       </View>
       <ProgressBar value={track.progress / 100} label={`${track.progress}% concluído`} accent={track.accent} />
       <View className="mt-4 flex-row items-center justify-between gap-2">
-        <View className="flex-row gap-1">
+        <View className="min-w-0 flex-1 flex-row justify-between gap-1">
           {weekDays.map((day) => (
             <View
               key={day.key}
-              className="h-8 w-8 items-center justify-center rounded-sm"
+              className="h-8 w-7 items-center justify-center rounded-sm"
               style={{ backgroundColor: track.weekDays.includes(day.key) ? track.accent : colors.surface }}
             >
               <Text className="text-xs font-black" style={{ color: track.weekDays.includes(day.key) ? "#10151A" : colors.muted }}>

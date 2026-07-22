@@ -26,7 +26,7 @@ export default function SettingsScreen() {
         <Text className="mb-4 text-sm font-bold leading-5" style={{ color: colors.muted }}>
           Um dia só conta para a ofensiva quando soma pelo menos esta quantidade de minutos.
         </Text>
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row flex-wrap items-center gap-3">
           <Pressable
             onPress={() => updateConfig({ minimumGoalMinutes: Math.max(10, state.config.minimumGoalMinutes - 10) })}
             className="h-12 w-12 items-center justify-center rounded-md"
@@ -36,7 +36,7 @@ export default function SettingsScreen() {
               -
             </Text>
           </Pressable>
-          <View className="flex-1 items-center rounded-md p-4" style={{ backgroundColor: colors.text }}>
+          <View className="min-w-32 flex-1 items-center rounded-md p-4" style={{ backgroundColor: colors.text }}>
             <Text className="text-4xl font-black" style={{ color: colors.background }}>
               {state.config.minimumGoalMinutes}
             </Text>
@@ -77,9 +77,9 @@ export default function SettingsScreen() {
         <Text className="mb-4 text-sm font-bold leading-5" style={{ color: colors.muted }}>
           Reserva para dias de imprevisto. No MVP ela fica visível para controle manual.
         </Text>
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row flex-wrap items-center gap-3">
           <ActionButton label="-1" icon="remove" onPress={() => updateConfig({ streakFreezeAvailable: Math.max(0, state.config.streakFreezeAvailable - 1) })} tone="ghost" style={{ flex: 1 }} />
-          <Text className="text-4xl font-black" style={{ color: colors.text }}>
+          <Text className="min-w-12 text-center text-4xl font-black" style={{ color: colors.text }}>
             {state.config.streakFreezeAvailable}
           </Text>
           <ActionButton label="+1" icon="add" onPress={() => updateConfig({ streakFreezeAvailable: state.config.streakFreezeAvailable + 1 })} tone="secondary" style={{ flex: 1 }} />

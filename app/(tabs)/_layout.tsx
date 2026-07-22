@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStudy } from "@/contexts/StudyContext";
 
 const icons = {
@@ -13,6 +14,8 @@ const icons = {
 
 export default function TabsLayout() {
   const { colors } = useStudy();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 10);
 
   return (
     <Tabs
@@ -23,8 +26,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.elevated,
           borderTopColor: colors.border,
-          height: 70,
-          paddingBottom: 10,
+          height: 60 + bottomInset,
+          paddingBottom: bottomInset,
           paddingTop: 8
         },
         tabBarLabelStyle: {

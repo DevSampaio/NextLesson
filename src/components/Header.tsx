@@ -12,8 +12,8 @@ export function Header({ eyebrow, title, action }: HeaderProps) {
   const { colors } = useStudy();
 
   return (
-    <View className="mb-5 flex-row items-end justify-between gap-4">
-      <View className="flex-1">
+    <View className="mb-5 flex-row flex-wrap items-end justify-between gap-4">
+      <View className="min-w-0 flex-1">
         {eyebrow ? (
           <Text className="mb-1 text-xs font-black uppercase tracking-widest" style={{ color: colors.primary }}>
             {eyebrow}
@@ -23,7 +23,7 @@ export function Header({ eyebrow, title, action }: HeaderProps) {
           {title}
         </Text>
       </View>
-      {action}
+      {action ? <View className="flex-shrink-0">{action}</View> : null}
     </View>
   );
 }

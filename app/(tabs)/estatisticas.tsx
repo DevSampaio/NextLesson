@@ -32,8 +32,8 @@ export default function StatsScreen() {
     <Screen>
       <Header title="Estatísticas" eyebrow="Ritmo real" />
 
-      <View className="mb-5 flex-row gap-3">
-        <View className="flex-1 rounded-md p-4" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
+      <View className="mb-5 flex-row flex-wrap gap-3">
+        <View className="flex-1 rounded-md p-4" style={{ minWidth: 150, backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
           <Text className="text-xs font-black uppercase" style={{ color: colors.muted }}>
             Semana
           </Text>
@@ -44,7 +44,7 @@ export default function StatsScreen() {
             {weekMinutes} min estudados
           </Text>
         </View>
-        <View className="flex-1 rounded-md p-4" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
+        <View className="flex-1 rounded-md p-4" style={{ minWidth: 150, backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
           <Text className="text-xs font-black uppercase" style={{ color: colors.muted }}>
             Tarefas feitas
           </Text>
@@ -87,7 +87,7 @@ export default function StatsScreen() {
           <>
             <View className="mb-3 flex-row items-center gap-3">
               <View className="h-10 w-3 rounded-sm" style={{ backgroundColor: topTrack.track.accent }} />
-              <View className="flex-1">
+              <View className="min-w-0 flex-1">
                 <Text className="text-xl font-black" style={{ color: colors.text }}>
                   {topTrack.track.name}
                 </Text>

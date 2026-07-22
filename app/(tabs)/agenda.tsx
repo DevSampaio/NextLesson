@@ -27,8 +27,8 @@ export default function AgendaScreen() {
               const tracks = state.tracks.filter((track) => track.weekDays.includes(day.key));
               return (
                 <View key={day.key} className="rounded-md p-4" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
-                  <View className="mb-3 flex-row items-center justify-between">
-                    <Text className="text-lg font-black" style={{ color: colors.text }}>
+                  <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2">
+                    <Text className="min-w-0 flex-1 text-lg font-black" style={{ color: colors.text }}>
                       {day.label}
                     </Text>
                     <Text className="text-xs font-black uppercase" style={{ color: colors.muted }}>
@@ -40,7 +40,7 @@ export default function AgendaScreen() {
                       tracks.map((track) => (
                         <View key={track.id} className="flex-row items-center gap-3 rounded-md p-3" style={{ backgroundColor: colors.surface }}>
                           <View className="h-8 w-3 rounded-sm" style={{ backgroundColor: track.accent }} />
-                          <View className="flex-1">
+                          <View className="min-w-0 flex-1">
                             <Text className="font-black" style={{ color: colors.text }}>
                               {track.name}
                             </Text>
@@ -69,11 +69,11 @@ export default function AgendaScreen() {
               <View key={track.id} className="rounded-md p-4" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
                 <View className="mb-3 flex-row items-center gap-3">
                   <View className="h-8 w-3 rounded-sm" style={{ backgroundColor: track.accent }} />
-                  <Text className="flex-1 text-lg font-black" style={{ color: colors.text }}>
+                  <Text className="min-w-0 flex-1 text-lg font-black" style={{ color: colors.text }}>
                     {track.name}
                   </Text>
                 </View>
-                <View className="flex-row justify-between gap-2">
+                <View className="flex-row flex-wrap gap-2">
                   {weekDays.map((day) => (
                     <IconButton key={day.key} icon={track.weekDays.includes(day.key) ? "checkmark" : "add"} label={`${day.label} para ${track.name}`} selected={track.weekDays.includes(day.key)} onPress={() => updateTrack(toggleTrackDay(track, day.key))} />
                   ))}

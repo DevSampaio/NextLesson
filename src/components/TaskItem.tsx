@@ -65,19 +65,21 @@ export function TaskItem({ task, onToggle, onEdit, onDelete }: TaskItemProps) {
             </Text>
           </View>
         </View>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Text className="rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: colors.text }}>
-            {kindLabels[task.kind]}
-          </Text>
-          {task.subject ? (
-            <Text className="rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: colors.tertiary }}>
-              {task.subject}
+        <View className="gap-3">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: colors.text }}>
+              {kindLabels[task.kind]}
             </Text>
-          ) : null}
-          <Text className="rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: priorityTone[task.priority] }}>
-            {deadlineCopy(task)}
-          </Text>
-          <View className="ml-auto flex-row gap-2">
+            {task.subject ? (
+              <Text className="max-w-full rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: colors.tertiary }}>
+                {task.subject}
+              </Text>
+            ) : null}
+            <Text className="rounded-sm px-2 py-1 text-xs font-black" style={{ backgroundColor: colors.surface, color: priorityTone[task.priority] }}>
+              {deadlineCopy(task)}
+            </Text>
+          </View>
+          <View className="flex-row justify-end gap-2">
             <IconButton icon="create-outline" label="Editar tarefa" onPress={onEdit} />
             <IconButton icon="trash-outline" label="Excluir tarefa" onPress={onDelete} />
           </View>

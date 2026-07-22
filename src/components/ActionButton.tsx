@@ -31,7 +31,7 @@ export function ActionButton({ label, icon, onPress, tone = "primary", style }: 
       ]}
     >
       <Ionicons name={icon} size={18} color={color} />
-      <Text className="text-sm font-black" style={{ color }}>
+      <Text className="min-w-0 shrink text-center text-sm font-black" style={{ color }}>
         {label}
       </Text>
     </Pressable>

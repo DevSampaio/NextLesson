@@ -32,8 +32,8 @@ export default function HomeScreen() {
       <Header eyebrow={dayLabel} title="Sua chama de estudo" />
 
       <View className="mb-5 rounded-md p-5" style={{ backgroundColor: colors.text }}>
-        <View className="flex-row items-center justify-between">
-          <View>
+        <View className="flex-row flex-wrap items-center justify-between gap-4">
+          <View className="min-w-0 flex-1">
             <Text className="text-sm font-black uppercase" style={{ color: colors.primary }}>
               Ofensiva atual
             </Text>
@@ -41,7 +41,7 @@ export default function HomeScreen() {
               {streak.current}
             </Text>
           </View>
-          <View className="h-24 w-24 items-center justify-center rounded-md" style={{ backgroundColor: colors.primary, transform: [{ rotate: "5deg" }] }}>
+          <View className="h-24 w-24 flex-shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: colors.primary, transform: [{ rotate: "5deg" }] }}>
             <Ionicons name={streak.studiedToday ? "flame" : "flame-outline"} size={52} color="#10151A" />
           </View>
         </View>
@@ -78,22 +78,22 @@ export default function HomeScreen() {
             );
           })}
         </View>
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           {[15, 25, 60].map((minutes) => (
-            <ActionButton key={minutes} label={`+${minutes}m`} icon="timer-outline" onPress={() => registerMinutes(minutes)} tone={minutes === 60 ? "secondary" : "ghost"} style={{ flex: 1 }} />
+            <ActionButton key={minutes} label={`+${minutes}m`} icon="timer-outline" onPress={() => registerMinutes(minutes)} tone={minutes === 60 ? "secondary" : "ghost"} style={{ flexGrow: 1, flexBasis: "30%" }} />
           ))}
         </View>
-        <View className="mt-3 flex-row gap-2">
+        <View className="mt-3 flex-row flex-wrap gap-2">
           <TextInput
             keyboardType="number-pad"
             value={manualMinutes}
             onChangeText={setManualMinutes}
             placeholder="Minutos"
             placeholderTextColor={colors.muted}
-            className="h-12 flex-1 rounded-md px-3 text-base font-bold"
+            className="h-12 flex-grow rounded-md px-3 text-base font-bold"
             style={{ backgroundColor: colors.surface, color: colors.text, borderColor: colors.border, borderWidth: 1 }}
           />
-          <ActionButton label="Registrar" icon="add" onPress={() => registerMinutes(Math.max(1, Number(manualMinutes) || 1))} />
+          <ActionButton label="Registrar" icon="add" onPress={() => registerMinutes(Math.max(1, Number(manualMinutes) || 1))} style={{ flexGrow: 1 }} />
         </View>
       </View>
 
@@ -106,7 +106,7 @@ export default function HomeScreen() {
             {todayTracks.map((track) => (
               <View key={track.id} className="flex-row items-center gap-3 rounded-md p-3" style={{ backgroundColor: colors.surface }}>
                 <View className="h-9 w-3 rounded-sm" style={{ backgroundColor: track.accent }} />
-                <View className="flex-1">
+                <View className="min-w-0 flex-1">
                   <Text className="font-black" style={{ color: colors.text }}>
                     {track.name}
                   </Text>
