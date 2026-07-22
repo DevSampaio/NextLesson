@@ -46,6 +46,8 @@ export type AppConfig = {
   streakFreezeAvailable: number;
   theme: ThemePreference;
   onboarded: boolean;
+  manualCurrentStreak?: number;
+  manualTodayMinutes?: number;
 };
 
 export type AppState = {

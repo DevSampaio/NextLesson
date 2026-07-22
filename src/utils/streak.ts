@@ -16,7 +16,8 @@ export function calculateStreak(sessions: StudySession[], config: AppConfig): St
   const goal = Math.max(1, config.minimumGoalMinutes);
   const totals = minutesByDate(sessions);
   const today = todayKey();
-  const todayMinutes = totals.get(today) ?? 0;
+  const calculatedTodayMinutes = totals.get(today) ?? 0;
+  const todayMinutes = config.manualTodayMinutes ?? calculatedTodayMinutes;
   const studiedToday = todayMinutes >= goal;
   let cursor = studiedToday ? today : addDays(today, -1);
   let current = 0;
@@ -41,9 +42,11 @@ export function calculateStreak(sessions: StudySession[], config: AppConfig): St
     previous = date;
   }
 
+  const displayedCurrent = config.manualCurrentStreak ?? current;
+
   return {
-    current,
-    best: Math.max(config.bestStreak, bestFromSessions, current),
+    current: displayedCurrent,
+    best: Math.max(config.bestStreak, bestFromSessions, displayedCurrent),
     studiedToday,
     todayMinutes
   };

@@ -2,7 +2,7 @@ import { PropsWithChildren, createContext, useCallback, useContext, useEffect, u
 import { useColorScheme } from "react-native";
 import { AppConfig, AppState, StudySession, StudyTrack, Task, ThemePreference } from "@/types/study";
 import { ThemeColors, themes } from "@/constants/design";
-import { initialState, loadState, saveState } from "@/services/storage";
+import { createInitialState, defaultConfig, initialState, loadState, saveState } from "@/services/storage";
 import { todayKey } from "@/utils/date";
 import { calculateStreak } from "@/utils/streak";
 
@@ -28,7 +28,12 @@ type StudyContextValue = {
   updateTrack: (track: StudyTrack) => void;
   deleteTrack: (trackId: string) => void;
   addStudyMinutes: (minutes: number, trackId?: string, note?: string) => void;
+  updateStudySession: (session: StudySession) => void;
+  deleteStudySession: (sessionId: string) => void;
+  updateStreakCorrection: (days: number, minutes: number) => void;
   updateConfig: (patch: Partial<AppConfig>) => void;
+  resetPreferences: () => void;
+  resetAllData: () => void;
   setTheme: (theme: ThemePreference) => void;
 };
 
@@ -199,6 +204,40 @@ export function StudyProvider({ children }: PropsWithChildren) {
     [commit, state.tracks]
   );
 
+  const updateStudySession = useCallback(
+    (session: StudySession) => {
+      commit((current) => ({
+        ...current,
+        sessions: current.sessions.map((item) => (item.id === session.id ? session : item))
+      }));
+    },
+    [commit]
+  );
+
+  const deleteStudySession = useCallback(
+    (sessionId: string) => {
+      commit((current) => ({
+        ...current,
+        sessions: current.sessions.filter((session) => session.id !== sessionId)
+      }));
+    },
+    [commit]
+  );
+
+  const updateStreakCorrection = useCallback(
+    (days: number, minutes: number) => {
+      commit((current) => ({
+        ...current,
+        config: {
+          ...current.config,
+          manualCurrentStreak: Math.max(0, Math.floor(days)),
+          manualTodayMinutes: Math.max(0, Math.floor(minutes))
+        }
+      }));
+    },
+    [commit]
+  );
+
   const updateConfig = useCallback(
     (patch: Partial<AppConfig>) => {
       commit((current) => ({
@@ -211,6 +250,22 @@ export function StudyProvider({ children }: PropsWithChildren) {
     },
     [commit]
   );
+
+  const resetPreferences = useCallback(() => {
+    commit((current) => ({
+      ...current,
+      config: {
+        ...defaultConfig,
+        bestStreak: current.config.bestStreak,
+        manualCurrentStreak: current.config.manualCurrentStreak,
+        manualTodayMinutes: current.config.manualTodayMinutes
+      }
+    }));
+  }, [commit]);
+
+  const resetAllData = useCallback(() => {
+    setState(createInitialState());
+  }, []);
 
   const setTheme = useCallback(
     (theme: ThemePreference) => {
@@ -236,7 +291,12 @@ export function StudyProvider({ children }: PropsWithChildren) {
       updateTrack,
       deleteTrack,
       addStudyMinutes,
+      updateStudySession,
+      deleteStudySession,
+      updateStreakCorrection,
       updateConfig,
+      resetPreferences,
+      resetAllData,
       setTheme
     }),
     [
@@ -247,7 +307,10 @@ export function StudyProvider({ children }: PropsWithChildren) {
       colors,
       deleteTask,
       deleteTrack,
+      deleteStudySession,
       hydrated,
+      resetAllData,
+      resetPreferences,
       setTheme,
       state,
       streak,
@@ -255,6 +318,8 @@ export function StudyProvider({ children }: PropsWithChildren) {
       todaySessions,
       toggleTask,
       updateConfig,
+      updateStreakCorrection,
+      updateStudySession,
       updateTask,
       updateTrack
     ]
