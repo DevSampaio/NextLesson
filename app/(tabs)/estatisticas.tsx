@@ -1,17 +1,72 @@
-import { Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { Header } from "@/components/Header";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Screen } from "@/components/Screen";
+import { priorityTone } from "@/constants/design";
 import { useStudy } from "@/contexts/StudyContext";
-import { addDays, todayKey } from "@/utils/date";
+import { Task } from "@/types/study";
+import { addDays, todayKey, toDateKey } from "@/utils/date";
 
 function lastDays(amount: number): string[] {
   const today = todayKey();
   return Array.from({ length: amount }, (_, index) => addDays(today, index - amount + 1));
 }
 
+const weekLabels = ["D", "S", "T", "Q", "Q", "S", "S"];
+
+function monthKey(dateKey: string): string {
+  return `${dateKey.slice(0, 7)}-01`;
+}
+
+function shiftMonth(dateKey: string, amount: number): string {
+  const date = new Date(`${monthKey(dateKey)}T12:00:00`);
+  date.setMonth(date.getMonth() + amount);
+  return toDateKey(date);
+}
+
+function monthWeeks(dateKey: string): Array<Array<string | undefined>> {
+  const firstDay = new Date(`${monthKey(dateKey)}T12:00:00`);
+  const year = firstDay.getFullYear();
+  const month = firstDay.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: Array<string | undefined> = [];
+
+  for (let emptyCell = 0; emptyCell < firstDay.getDay(); emptyCell += 1) {
+    cells.push(undefined);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells.push(toDateKey(new Date(year, month, day, 12)));
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push(undefined);
+  }
+
+  return Array.from({ length: cells.length / 7 }, (_, index) => cells.slice(index * 7, index * 7 + 7));
+}
+
+function completionDateKey(task: Task): string | undefined {
+  if (!task.completed || !task.completedAt) {
+    return undefined;
+  }
+
+  const date = new Date(task.completedAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+
+  return toDateKey(date);
+}
+
 export default function StatsScreen() {
   const { state, colors, streak } = useStudy();
+  const today = todayKey();
+  const [visibleMonth, setVisibleMonth] = useState(monthKey(today));
+  const [selectedDate, setSelectedDate] = useState(today);
   const days = lastDays(7);
   const totals = days.map((date) => ({
     date,
@@ -20,6 +75,24 @@ export default function StatsScreen() {
   const maxMinutes = Math.max(60, ...totals.map((item) => item.minutes));
   const weekMinutes = totals.reduce((sum, item) => sum + item.minutes, 0);
   const completedTasks = state.tasks.filter((task) => task.completed).length;
+  const completedTasksByDate = useMemo(() => {
+    const grouped = new Map<string, Task[]>();
+
+    state.tasks.forEach((task) => {
+      const date = completionDateKey(task);
+
+      if (!date) {
+        return;
+      }
+
+      grouped.set(date, [...(grouped.get(date) ?? []), task]);
+    });
+
+    return grouped;
+  }, [state.tasks]);
+  const selectedTasks = completedTasksByDate.get(selectedDate) ?? [];
+  const weeks = useMemo(() => monthWeeks(visibleMonth), [visibleMonth]);
+  const monthTitle = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(`${visibleMonth}T12:00:00`));
   const sessionsByTrack = state.tracks
     .map((track) => ({
       track,
@@ -76,6 +149,89 @@ export default function StatsScreen() {
               </View>
             );
           })}
+        </View>
+      </View>
+
+      <View className="mb-5 rounded-md p-4" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
+        <View className="mb-4 flex-row items-center justify-between gap-3">
+          <Pressable accessibilityRole="button" accessibilityLabel="Mes anterior" onPress={() => setVisibleMonth((current) => shiftMonth(current, -1))} className="h-10 w-10 items-center justify-center rounded-md" style={{ backgroundColor: colors.surface }}>
+            <Ionicons name="chevron-back" size={18} color={colors.text} />
+          </Pressable>
+          <Text className="min-w-0 flex-1 text-center text-lg font-black capitalize" style={{ color: colors.text }}>
+            {monthTitle}
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Proximo mes" onPress={() => setVisibleMonth((current) => shiftMonth(current, 1))} className="h-10 w-10 items-center justify-center rounded-md" style={{ backgroundColor: colors.surface }}>
+            <Ionicons name="chevron-forward" size={18} color={colors.text} />
+          </Pressable>
+        </View>
+
+        <View className="mb-2 flex-row">
+          {weekLabels.map((label, index) => (
+            <Text key={`${label}-${index}`} className="flex-1 text-center text-xs font-black uppercase" style={{ color: colors.muted }}>
+              {label}
+            </Text>
+          ))}
+        </View>
+
+        <View className="gap-2">
+          {weeks.map((week, weekIndex) => (
+            <View key={weekIndex} className="flex-row gap-2">
+              {week.map((date, dayIndex) => {
+                const isToday = date === today;
+                const isSelected = date === selectedDate;
+                const taskCount = date ? completedTasksByDate.get(date)?.length ?? 0 : 0;
+                const hasCompletedTasks = taskCount > 0;
+
+                return (
+                  <Pressable
+                    key={date ?? `${weekIndex}-${dayIndex}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={date ? `${date}: ${taskCount} tarefas concluidas` : "Dia fora do mes"}
+                    disabled={!date}
+                    onPress={() => date && setSelectedDate(date)}
+                    className="h-11 flex-1 items-center justify-center rounded-md"
+                    style={{
+                      backgroundColor: isSelected ? colors.text : hasCompletedTasks ? colors.success : colors.surface,
+                      borderColor: isToday ? colors.primary : isSelected ? colors.text : colors.border,
+                      borderWidth: isToday || isSelected ? 2 : 1,
+                      opacity: date ? 1 : 0
+                    }}
+                  >
+                    <Text className="text-sm font-black" style={{ color: isSelected ? colors.background : hasCompletedTasks ? "#10151A" : colors.muted }}>
+                      {date ? Number(date.slice(8)) : ""}
+                    </Text>
+                    {hasCompletedTasks ? <View className="mt-0.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: isSelected ? colors.primary : colors.text }} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+
+        <View className="mt-4 rounded-md p-3" style={{ backgroundColor: colors.surface }}>
+          <Text className="text-sm font-black" style={{ color: colors.text }}>
+            {selectedDate === today ? "Hoje" : new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long" }).format(new Date(`${selectedDate}T12:00:00`))}
+          </Text>
+          <Text className="mt-1 text-xs font-bold" style={{ color: colors.muted }}>
+            {selectedTasks.length ? `${selectedTasks.length} tarefa(s) concluida(s)` : "Nenhuma tarefa concluida neste dia."}
+          </Text>
+          {selectedTasks.length ? (
+            <View className="mt-3 gap-2">
+              {selectedTasks.map((task) => (
+                <View key={task.id} className="flex-row items-center gap-2 rounded-md px-3 py-2" style={{ backgroundColor: colors.elevated, borderColor: colors.border, borderWidth: 1 }}>
+                  <View className="h-7 w-1.5 rounded-sm" style={{ backgroundColor: priorityTone[task.priority] }} />
+                  <View className="min-w-0 flex-1">
+                    <Text className="font-black" numberOfLines={1} style={{ color: colors.text }}>
+                      {task.title}
+                    </Text>
+                    <Text className="text-xs font-bold" numberOfLines={1} style={{ color: colors.muted }}>
+                      {task.description || "Sem descricao"}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
       </View>
 

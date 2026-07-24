@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AppConfig, AppState } from "@/types/study";
+import { AppConfig, AppState, Task } from "@/types/study";
 import { todayKey } from "@/utils/date";
 
 const STORAGE_KEY = "rotina-estudos:v1";
@@ -68,6 +68,13 @@ export function createInitialState(): AppState {
 
 export const initialState: AppState = createInitialState();
 
+function normalizeTask(task: Task, migratedAt: string): Task {
+  return {
+    ...task,
+    completedAt: task.completed ? task.completedAt || migratedAt : undefined
+  };
+}
+
 export async function loadState(): Promise<AppState> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
 
@@ -77,9 +84,13 @@ export async function loadState(): Promise<AppState> {
 
   try {
     const parsed = JSON.parse(raw) as Partial<AppState>;
+    const migratedAt = new Date().toISOString();
+    const tasks = (parsed.tasks ?? initialState.tasks).map((task) => normalizeTask(task, migratedAt));
+
     return {
       ...initialState,
       ...parsed,
+      tasks,
       config: {
         ...defaultConfig,
         ...parsed.config

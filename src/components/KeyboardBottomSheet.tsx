@@ -10,7 +10,7 @@ type KeyboardBottomSheetProps = PropsWithChildren<{
   sheetStyle?: StyleProp<ViewStyle>;
 }>;
 
-function useAndroidKeyboardOverlap(): number {
+function useAndroidKeyboardState(): { isOpen: boolean; overlap: number } {
   const { height } = useWindowDimensions();
   const [keyboardTop, setKeyboardTop] = useState<number | undefined>();
 
@@ -33,16 +33,18 @@ function useAndroidKeyboardOverlap(): number {
   }, []);
 
   if (Platform.OS !== "android" || keyboardTop === undefined) {
-    return 0;
+    return { isOpen: false, overlap: 0 };
   }
 
-  return Math.max(0, height - keyboardTop);
+  return { isOpen: true, overlap: Math.max(0, height - keyboardTop) };
 }
 
 export function KeyboardBottomSheet({ children, visible, onRequestClose, overlayColor = "rgba(0,0,0,0.35)", sheetStyle }: KeyboardBottomSheetProps) {
   const { colors } = useStudy();
   const insets = useSafeAreaInsets();
-  const androidKeyboardOverlap = useAndroidKeyboardOverlap();
+  const androidKeyboard = useAndroidKeyboardState();
+  const keyboardIsOpen = Platform.OS === "android" && androidKeyboard.isOpen;
+  const sheetBottomPadding = keyboardIsOpen ? 8 : Math.max(insets.bottom, 16);
 
   return (
     <Modal animationType="slide" transparent visible={visible} onRequestClose={onRequestClose} statusBarTranslucent navigationBarTranslucent>
@@ -50,11 +52,11 @@ export function KeyboardBottomSheet({ children, visible, onRequestClose, overlay
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={0}
         className="flex-1 justify-end"
-        style={{ backgroundColor: overlayColor, paddingBottom: androidKeyboardOverlap }}
+        style={{ backgroundColor: overlayColor, paddingBottom: androidKeyboard.overlap }}
       >
         <View
           className="rounded-t-md px-5 pt-5"
-          style={[{ maxHeight: "92%", paddingBottom: Math.max(insets.bottom, 16), backgroundColor: colors.background }, sheetStyle]}
+          style={[{ maxHeight: "92%", paddingBottom: sheetBottomPadding, backgroundColor: colors.background }, sheetStyle]}
         >
           {children}
         </View>

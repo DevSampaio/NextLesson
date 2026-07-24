@@ -43,6 +43,17 @@ function id(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function withCompletionDate(task: Task, previousTask?: Task): Task {
+  if (!task.completed) {
+    return { ...task, completedAt: undefined };
+  }
+
+  return {
+    ...task,
+    completedAt: task.completedAt ?? previousTask?.completedAt ?? new Date().toISOString()
+  };
+}
+
 export function StudyProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme();
   const [state, setState] = useState<AppState>(initialState);
@@ -96,12 +107,12 @@ export function StudyProvider({ children }: PropsWithChildren) {
       commit((current) => ({
         ...current,
         tasks: [
-          {
+          withCompletionDate({
             ...draft,
             id: id("task"),
             completed: draft.completed ?? false,
             createdAt: new Date().toISOString()
-          },
+          }),
           ...current.tasks
         ]
       }));
@@ -113,7 +124,7 @@ export function StudyProvider({ children }: PropsWithChildren) {
     (task: Task) => {
       commit((current) => ({
         ...current,
-        tasks: current.tasks.map((item) => (item.id === task.id ? task : item))
+        tasks: current.tasks.map((item) => (item.id === task.id ? withCompletionDate(task, item) : item))
       }));
     },
     [commit]
