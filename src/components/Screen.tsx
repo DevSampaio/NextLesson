@@ -11,11 +11,12 @@ export function Screen({ children, scroll = true }: ScreenProps) {
   const { colors } = useStudy();
   const insets = useSafeAreaInsets();
   const bottomSpace = insets.bottom + 104;
+  const keyboardBehavior = Platform.OS === "ios" ? "padding" : undefined;
 
   if (!scroll) {
     return (
       <SafeAreaView className="flex-1" edges={["top", "left", "right"]} style={{ backgroundColor: colors.background }}>
-        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView className="flex-1" behavior={keyboardBehavior}>
           <View className="flex-1 px-5 pt-2" style={{ paddingBottom: bottomSpace }}>
             {children}
           </View>
@@ -26,7 +27,7 @@ export function Screen({ children, scroll = true }: ScreenProps) {
 
   return (
     <SafeAreaView className="flex-1" edges={["top", "left", "right"]} style={{ backgroundColor: colors.background }}>
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <KeyboardAvoidingView className="flex-1" behavior={keyboardBehavior}>
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomSpace }}

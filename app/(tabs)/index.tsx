@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Header } from "@/components/Header";
+import { KeyboardBottomSheet } from "@/components/KeyboardBottomSheet";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Screen } from "@/components/Screen";
 import { TaskItem } from "@/components/TaskItem";
@@ -63,7 +63,6 @@ export default function HomeScreen() {
     updateTask,
     deleteTask
   } = useStudy();
-  const insets = useSafeAreaInsets();
   const today = todayKey();
   const day = getWeekDay(today);
   const [selectedTrack, setSelectedTrack] = useState<StudyTrack | undefined>(state.tracks.find((track) => track.weekDays.includes(day)) ?? state.tracks[0]);
@@ -319,10 +318,8 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <Modal animationType="slide" transparent visible={streakModalOpen} onRequestClose={() => setStreakModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 justify-end" style={{ backgroundColor: "rgba(0,0,0,0.45)" }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingTop: insets.top + 24 }} keyboardShouldPersistTaps="handled">
-            <View className="rounded-t-md p-5" style={{ backgroundColor: colors.background, paddingBottom: insets.bottom + 20 }}>
+      <KeyboardBottomSheet visible={streakModalOpen} onRequestClose={() => setStreakModalOpen(false)} overlayColor="rgba(0,0,0,0.45)">
+        <ScrollView style={{ marginHorizontal: -4, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 4 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <Text className="text-xl font-black" style={{ color: colors.text }}>
                 Editar ofensiva
               </Text>
@@ -363,15 +360,11 @@ export default function HomeScreen() {
                 <ActionButton label="Cancelar" icon="close-outline" onPress={() => setStreakModalOpen(false)} tone="ghost" style={{ flexGrow: 1 }} />
                 <ActionButton label="Salvar" icon="checkmark-outline" onPress={saveStreakCorrection} style={{ flexGrow: 1 }} />
               </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+        </ScrollView>
+      </KeyboardBottomSheet>
 
-      <Modal animationType="slide" transparent visible={Boolean(editingSession)} onRequestClose={closeSessionEditor}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 justify-end" style={{ backgroundColor: "rgba(0,0,0,0.45)" }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingTop: insets.top + 24 }} keyboardShouldPersistTaps="handled">
-            <View className="rounded-t-md p-5" style={{ backgroundColor: colors.background, paddingBottom: insets.bottom + 20 }}>
+      <KeyboardBottomSheet visible={Boolean(editingSession)} onRequestClose={closeSessionEditor} overlayColor="rgba(0,0,0,0.45)">
+        <ScrollView style={{ marginHorizontal: -4, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 4 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <Text className="text-xl font-black" style={{ color: colors.text }}>
                 Editar registro
               </Text>
@@ -443,10 +436,8 @@ export default function HomeScreen() {
                 <ActionButton label="Cancelar" icon="close-outline" onPress={closeSessionEditor} tone="ghost" style={{ flexGrow: 1 }} />
                 <ActionButton label="Salvar" icon="checkmark-outline" onPress={saveSession} style={{ flexGrow: 1 }} />
               </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+        </ScrollView>
+      </KeyboardBottomSheet>
     </Screen>
   );
 }

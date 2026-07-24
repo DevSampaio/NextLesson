@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Header } from "@/components/Header";
+import { KeyboardBottomSheet } from "@/components/KeyboardBottomSheet";
 import { Screen } from "@/components/Screen";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { TaskItem } from "@/components/TaskItem";
@@ -35,7 +35,6 @@ const emptyForm: TaskForm = {
 
 export default function TasksScreen() {
   const { state, colors, addTask, updateTask, toggleTask, deleteTask } = useStudy();
-  const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<Filter>("todas");
   const [form, setForm] = useState<TaskForm>(emptyForm);
   const [editing, setEditing] = useState<Task | undefined>();
@@ -117,9 +116,7 @@ export default function TasksScreen() {
         )}
       </View>
 
-      <Modal animationType="slide" transparent visible={open} onRequestClose={() => setOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 justify-end" style={{ backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <View className="rounded-t-md px-5 pt-5" style={{ maxHeight: "92%", paddingBottom: Math.max(insets.bottom, 16), backgroundColor: colors.background }}>
+      <KeyboardBottomSheet visible={open} onRequestClose={() => setOpen(false)}>
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="min-w-0 flex-1 pr-3 text-2xl font-black" style={{ color: colors.text }}>
                 {editing ? "Editar tarefa" : "Nova tarefa"}
@@ -130,7 +127,7 @@ export default function TasksScreen() {
                 </Text>
               </Pressable>
             </View>
-            <ScrollView className="-mx-1" contentContainerStyle={{ gap: 12, paddingHorizontal: 4, paddingBottom: 8 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView style={{ marginHorizontal: -4, flexShrink: 1 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 4, paddingBottom: 8 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <TextInput
                 value={form.title}
                 onChangeText={(title) => setForm((current) => ({ ...current, title }))}
@@ -202,9 +199,7 @@ export default function TasksScreen() {
               />
               <ActionButton label={editing ? "Salvar mudanças" : "Criar tarefa"} icon="save-outline" onPress={save} />
             </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </KeyboardBottomSheet>
     </Screen>
   );
 }

@@ -1,9 +1,9 @@
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { Header } from "@/components/Header";
+import { KeyboardBottomSheet } from "@/components/KeyboardBottomSheet";
 import { Screen } from "@/components/Screen";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { useStudy } from "@/contexts/StudyContext";
@@ -11,7 +11,6 @@ import { ThemePreference } from "@/types/study";
 
 export default function SettingsScreen() {
   const { state, colors, updateConfig, setTheme, colorMode, resetPreferences, resetAllData } = useStudy();
-  const insets = useSafeAreaInsets();
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetText, setResetText] = useState("");
 
@@ -144,10 +143,8 @@ export default function SettingsScreen() {
         <ActionButton label="Apagar todos os dados" icon="trash-outline" onPress={() => setResetModalOpen(true)} tone="danger" />
       </View>
 
-      <Modal animationType="slide" transparent visible={resetModalOpen} onRequestClose={closeResetModal}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 justify-end" style={{ backgroundColor: "rgba(0,0,0,0.45)" }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingTop: insets.top + 24 }} keyboardShouldPersistTaps="handled">
-            <View className="rounded-t-md p-5" style={{ backgroundColor: colors.background, paddingBottom: insets.bottom + 20 }}>
+      <KeyboardBottomSheet visible={resetModalOpen} onRequestClose={closeResetModal} overlayColor="rgba(0,0,0,0.45)">
+        <ScrollView style={{ marginHorizontal: -4, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 4 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <Text className="text-xl font-black" style={{ color: colors.primary }}>
                 Apagar todos os dados?
               </Text>
@@ -167,10 +164,8 @@ export default function SettingsScreen() {
                 <ActionButton label="Cancelar" icon="close-outline" onPress={closeResetModal} tone="ghost" style={{ flexGrow: 1 }} />
                 <ActionButton label="Zerar agora" icon="trash-outline" onPress={confirmResetAll} tone="danger" style={{ flexGrow: 1 }} />
               </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+        </ScrollView>
+      </KeyboardBottomSheet>
     </Screen>
   );
 }
